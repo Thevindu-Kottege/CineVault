@@ -10,13 +10,19 @@ async function getSheetsClient() {
     }
 
     try {
+        const credentials = JSON.parse(creds);
+        if (credentials.private_key) {
+            credentials.private_key = credentials.private_key.replace(/\\n/g, '\n');
+        }
         const auth = new google.auth.GoogleAuth({
-            credentials: JSON.parse(creds),
+            credentials,
             scopes: SCOPES,
         });
         return google.sheets({ version: 'v4', auth });
-    } catch (err) {
-        throw new Error('Failed to parse GOOGLE_SHEETS_CREDENTIALS. Ensure it is a valid JSON string.');
+    } catch (err: any) {
+
+        console.error('[SHEETS] JSON Parse Error for credentials:', err.message);
+        throw new Error(`Failed to parse GOOGLE_SHEETS_CREDENTIALS. ${err.message}. Ensure it is a valid single-line JSON string.`);
     }
 }
 
